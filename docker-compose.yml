@@ -1,0 +1,30 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: g11-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: g11admin
+      POSTGRES_PASSWORD: ChangeMe123!
+      POSTGRES_DB: salesdb
+    ports:
+      - "5433:5432"          # host:container -> avoids clash with your Hive metastore db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./data:/data          # lets us COPY the CSV in from host
+  duplicati:
+    image: duplicati/duplicati:latest
+    container_name: g11-duplicati
+    restart: unless-stopped
+    environment:
+      DUPLICATI__WEBSERVICE_PASSWORD: "Backup#2026"
+    ports:
+      - "8200:8200"
+    volumes:
+      - ./backups:/backups           # where encrypted backups land
+      - dup-config:/config
+      - pgdata:/source/pgdata        # read-write so restores can actually write files back
+volumes:
+  pgdata:
+  dup-config:
